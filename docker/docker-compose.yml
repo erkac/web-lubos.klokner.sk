@@ -8,6 +8,31 @@ services:
     container_name: lubos-klokner-web
     ports:
       - "8080:80"
+    labels:
+      # 1. Enable Traefik
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+
+      # 2. Define the Router (The Rule)
+      - "traefik.http.routers.lubos-app.rule=Host(`lubos.klokner.sk`)"
+      - "traefik.http.routers.lubos-app.entrypoints=websecure"
+      - "traefik.http.routers.lubos-app.tls=true"
+      - "traefik.http.routers.lubos-app.tls.certresolver=myresolver"
+
+      # 3. Attach Middleware (The Headers)
+      - "traefik.http.routers.lubos-app.middlewares=lubos-security"
+
+      # 4. Define the Middleware (STS Configuration)
+      - "traefik.http.middlewares.lubos-security.headers.stsSeconds=315360000"
+
+      # 5. Define the Service (Port & Stickiness)
+      - "traefik.http.services.lubos-app.loadbalancer.server.port=8080"
+      - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.name=lb_sticky"
+      - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.secure=true"
+      - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.httpOnly=true"
+
+    networks:
+        - traefik
     volumes:
       - ../web:/usr/share/nginx/html:ro
     restart: unless-stopped
