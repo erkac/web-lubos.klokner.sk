@@ -7,7 +7,7 @@ services:
       dockerfile: docker/Dockerfile
     container_name: lubos-klokner-web
     ports:
-      - "8080:80"
+      - "8181:81"
     labels:
       # 1. Enable Traefik
       - "traefik.enable=true"
@@ -26,13 +26,17 @@ services:
       - "traefik.http.middlewares.lubos-security.headers.stsSeconds=315360000"
 
       # 5. Define the Service (Port & Stickiness)
-      - "traefik.http.services.lubos-app.loadbalancer.server.port=8080"
+      - "traefik.http.services.lubos-app.loadbalancer.server.port=81"
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.name=lb_sticky"
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.secure=true"
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.httpOnly=true"
 
     networks:
-        - traefik
+      - traefik
     volumes:
       - ../web:/usr/share/nginx/html:ro
     restart: unless-stopped
+
+networks:
+  traefik:
+    external: true
