@@ -6,8 +6,5 @@ COPY web /usr/share/nginx/html
 # Copy custom nginx configuration if needed
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expose port 80
-EXPOSE 81
-
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
