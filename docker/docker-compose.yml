@@ -1,5 +1,8 @@
 services:
   web:
+    # Built by GitHub Actions (.github/workflows/docker.yml) on push + weekly;
+    # Watchtower rolls new images out. `build:` kept for local builds (--build).
+    image: ghcr.io/erkac/web-lubos.klokner.sk:latest
     build:
       context: ..
       dockerfile: docker/Dockerfile
@@ -26,9 +29,6 @@ services:
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.name=lb_sticky"
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.secure=true"
       - "traefik.http.services.lubos-app.loadbalancer.sticky.cookie.httpOnly=true"
-
-      # Disable Watchtower
-      - "com.centurylinklabs.watchtower.enable=false"
 
     networks:
       - traefik
